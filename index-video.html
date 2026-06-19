@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>天堑通途</title>
+  <style>
+*,
+*::before,
+*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#d5b278;
+  --gold-strong:#f0d2a2;
+  --gold-dim:rgba(213,178,120,0.68);
+  --gold-faint:rgba(213,178,120,0.22);
+  --text:#f1e6d6;
+  --text-dim:rgba(241,230,214,0.6);
+  --text-faint:rgba(241,230,214,0.38);
+  --bg:#090806;
+  --panel:rgba(13,10,7,0.56);
+  --panel-strong:rgba(13,10,7,0.74);
+  --shadow:rgba(0,0,0,0.45);
+  --font:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --serif:"Noto Serif SC","Source Han Serif SC","STSong",serif;
+  --transition:640ms cubic-bezier(.2,.65,.2,1);
+}
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  overscroll-behavior:none;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:-20%;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(213,178,120,0.08), transparent 34%),
+    radial-gradient(circle at 80% 15%, rgba(213,178,120,0.04), transparent 24%),
+    radial-gradient(circle at 50% 100%, rgba(85,52,24,0.32), transparent 42%);
+  pointer-events:none;
+  z-index:0;
+}
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  opacity:0.13;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size:4px 4px, 5px 5px;
+  mix-blend-mode:soft-light;
+  pointer-events:none;
+  z-index:0;
+}
+button,input{font:inherit}
+
+.intro{
+  position:fixed;
+  inset:0;
+  z-index:120;
+  background:
+    linear-gradient(180deg, rgba(6,5,4,0.3), rgba(6,5,4,0.8)),
+    radial-gradient(circle at 50% 35%, rgba(213,178,120,0.16), transparent 34%),
+    #090806;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  padding:32px;
+  text-align:center;
+}
+.intro-mark{
+  width:min(68vw,240px);
+  height:1px;
+  background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity:0.5;
+  margin-bottom:28px;
+}
+.intro-title{
+  font-family:var(--serif);
+  font-size:clamp(2.6rem,11vw,4.8rem);
+  letter-spacing:0.18em;
+  color:var(--gold-strong);
+  text-shadow:0 10px 60px rgba(0,0,0,0.5);
+}
+.intro-sub{
+  margin-top:1.1rem;
+  font-size:clamp(0.8rem,2.8vw,1.05rem);
+  letter-spacing:0.32em;
+  color:var(--gold-dim);
+}
+.intro-copy{
+  width:min(84vw,420px);
+  margin-top:2rem;
+  font-size:0.84rem;
+  line-height:1.9;
+  color:var(--text-dim);
+}
+.intro-actions{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:2.4rem;
+}
+.start-btn,.ghost-btn{
+  appearance:none;
+  border:none;
+  cursor:pointer;
+}
+.start-btn{
+  padding:0.82rem 2.6rem;
+  border:1px solid rgba(213,178,120,0.52);
+  background:rgba(213,178,120,0.08);
+  color:var(--gold-strong);
+  letter-spacing:0.24em;
+  transition:transform .25s ease, background .25s ease, border-color .25s ease;
+}
+.ghost-btn{
+  padding:0.82rem 1rem;
+  border:1px solid rgba(213,178,120,0.2);
+  background:rgba(255,255,255,0.03);
+  color:var(--text-dim);
+  letter-spacing:0.16em;
+}
+.start-btn:active,.ghost-btn:active{transform:scale(0.98)}
+
+.blackout{
+  position:fixed;
+  inset:0;
+  background:#090806;
+  z-index:100;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 800ms ease;
+}
+.blackout.active{opacity:1}
+
+.chrome-controls{
+  position:fixed;
+  top:calc(env(safe-area-inset-top, 10px) + 10px);
+  left:50%;
+  transform:translateX(-50%);
+  z-index:90;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.control-chip{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:36px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid rgba(213,178,120,0.18);
+  background:rgba(0,0,0,0.42);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  color:var(--gold-strong);
+  font-size:0.68rem;
+  letter-spacing:0.12em;
+  pointer-events:auto;
+}
+.control-chip .dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--gold-dim);
+  box-shadow:0 0 10px rgba(213,178,120,0.32);
+}
+.control-chip.off .dot{
+  background:rgba(255,255,255,0.22);
+  box-shadow:none;
+}
+.icon-btn{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  border:1px solid rgba(213,178,120,0.18);
+  background:rgba(0,0,0,0.42);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  color:var(--gold-strong);
+  cursor:pointer;
+}
+
+.edit-panel{
+  position:fixed;
+  top:calc(env(safe-area-inset-top, 10px) + 54px);
+  left:50%;
+  transform:translateX(-50%);
+  z-index:90;
+  width:min(340px,90vw);
+  display:none;
+  padding:18px 18px 16px;
+  border:1px solid rgba(213,178,120,0.14);
+  border-radius:20px;
+  background:rgba(11,9,7,0.82);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 18px 48px rgba(0,0,0,0.36);
+}
+.edit-panel.open{display:block}
+.edit-title{
+  margin-bottom:14px;
+  color:var(--gold-strong);
+  font-size:0.78rem;
+  letter-spacing:0.18em;
+  text-align:center;
+}
+.edit-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+.edit-label{
+  width:70px;
+  flex-shrink:0;
+  text-align:right;
+  color:var(--text-dim);
+  font-size:0.62rem;
+  letter-spacing:0.08em;
+}
+.edit-range{
+  flex:1;
+  appearance:none;
+  height:3px;
+  background:rgba(213,178,120,0.2);
+  border-radius:999px;
+  outline:none;
+}
+.edit-range::-webkit-slider-thumb{
+  appearance:none;
+  width:15px;
+  height:15px;
+  border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 0 3px rgba(213,178,120,0.16);
+}
+.edit-val{
+  width:28px;
+  flex-shrink:0;
+  text-align:right;
+  color:var(--text-dim);
+  font-size:0.6rem;
+}
+
+.app{
+  position:fixed;
+  inset:0;
+  z-index:10;
+  overflow:hidden;
+}
+.scene{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity var(--transition), visibility var(--transition);
+}
+.scene.active{
+  opacity:1;
+  visibility:visible;
+}
+.scene::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 50% 60%, rgba(213,178,120,0.08), transparent 38%),
+    linear-gradient(180deg, rgba(10,8,6,0.22), rgba(10,8,6,0.55));
+  z-index:3;
+  pointer-events:none;
+}
+.video-wrap{
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  background:#0a0806;
+}
+.video-wrap.idle{animation:breatheMove 22s ease-in-out infinite}
+.scene-video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:0.08;
+  transition:opacity 900ms ease, transform 1400ms ease;
+  filter:brightness(0.58) contrast(1.15) sepia(0.38) saturate(0.84);
+  transform:scale(1.02);
+}
+.scene.is-playing .scene-video,
+.scene.is-silent .scene-video,
+.scene.is-subtitles .scene-video,
+.scene.is-complete .scene-video{
+  opacity:1;
+}
+.scene.is-playing .scene-video{transform:scale(1)}
+.scene-overlay{
+  position:absolute;
+  inset:0;
+  z-index:4;
+  background:
+    linear-gradient(180deg, rgba(7,6,5,0.18) 0%, transparent 22%, transparent 62%, rgba(7,6,5,0.62) 100%);
+}
+.scene-overlay::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(92,64,33,0.08);
+  mix-blend-mode:multiply;
+}
+.scene-vignette{
+  position:absolute;
+  inset:0;
+  z-index:5;
+  box-shadow:inset 0 0 140px rgba(0,0,0,0.45);
+  pointer-events:none;
+}
+.breath-glow{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 50% 58%, rgba(213,178,120,0.045) 0%, transparent 52%);
+  animation:bGlow 14s ease-in-out infinite;
+}
+@keyframes breatheMove{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  33%{transform:translate3d(-0.2%,0.1%,0) scale(1.006)}
+  66%{transform:translate3d(0.1%,-0.2%,0) scale(1.004)}
+  100%{transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes bGlow{
+  0%,100%{opacity:0.16}
+  50%{opacity:0.5}
+}
+
+.ui{
+  position:absolute;
+  inset:0;
+  z-index:20;
+  padding-top:env(safe-area-inset-top, 12px);
+}
+.chapter-info,
+.project-title,
+.timeline,
+.bottom-left,
+.bottom-section{pointer-events:auto}
+.chapter-info{
+  position:absolute;
+  top:env(safe-area-inset-top, 14px);
+  left:16px;
+}
+.chapter-num{
+  font-size:1.95rem;
+  line-height:1;
+  color:var(--gold-strong);
+  text-shadow:0 6px 24px rgba(0,0,0,0.3);
+}
+.chapter-label{
+  margin-top:0.26rem;
+  font-size:0.65rem;
+  letter-spacing:0.16em;
+  color:var(--gold-dim);
+}
+.chapter-divider{
+  width:22px;
+  height:1px;
+  margin:0.48rem 0;
+  background:var(--gold);
+  opacity:0.62;
+}
+.chapter-year{
+  font-size:0.72rem;
+  letter-spacing:0.08em;
+  color:var(--text-dim);
+}
+.project-title{
+  position:absolute;
+  top:env(safe-area-inset-top, 14px);
+  right:16px;
+  text-align:right;
+}
+.project-name{
+  font-family:var(--serif);
+  font-size:0.9rem;
+  letter-spacing:0.12em;
+  color:var(--gold-strong);
+}
+.project-sub{
+  margin-top:0.35rem;
+  font-size:0.56rem;
+  line-height:1.7;
+  letter-spacing:0.1em;
+  color:var(--text-faint);
+}
+
+.center-stage{
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:min(84vw,560px);
+  transform:translate(-50%,-50%);
+  text-align:center;
+  pointer-events:none;
+}
+.stage-kicker{
+  transition:opacity 480ms ease, transform 480ms ease;
+}
+.stage-kicker.hide{
+  opacity:0;
+  transform:translateY(20px);
+}
+.kicker-year{
+  color:var(--gold-dim);
+  font-size:0.72rem;
+  letter-spacing:0.28em;
+}
+.kicker-title{
+  margin-top:0.8rem;
+  font-family:var(--serif);
+  font-size:clamp(2rem,8vw,3.8rem);
+  letter-spacing:0.18em;
+  color:var(--text);
+  text-shadow:0 10px 50px rgba(0,0,0,0.56);
+}
+.kicker-sub{
+  margin-top:0.9rem;
+  font-size:0.88rem;
+  line-height:1.95;
+  letter-spacing:0.14em;
+  color:var(--text-dim);
+}
+.motion-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-top:1.2rem;
+  padding:0.45rem 0.85rem;
+  border-radius:999px;
+  border:1px solid rgba(213,178,120,0.14);
+  background:rgba(0,0,0,0.18);
+  font-size:0.62rem;
+  letter-spacing:0.14em;
+  color:var(--gold-dim);
+}
+
+.subtitle-stage{
+  min-height:168px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.caption-group{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:0.36rem;
+  opacity:0;
+  transform:translateY(12px);
+  transition:opacity 700ms ease, transform 700ms ease, filter 450ms ease;
+  filter:blur(8px);
+}
+.caption-group.show{
+  opacity:1;
+  transform:translateY(0);
+  filter:blur(0);
+}
+.caption-group.leave{
+  opacity:0;
+  transform:translateY(-10px);
+  filter:blur(8px);
+}
+.caption-line{
+  max-width:100%;
+  font-family:var(--serif);
+  font-size:clamp(1.35rem,5.6vw,3.2rem);
+  line-height:1.3;
+  letter-spacing:0.18em;
+  color:var(--text);
+  text-shadow:0 6px 42px rgba(0,0,0,0.72),0 0 80px rgba(0,0,0,0.34);
+}
+.caption-line.small{
+  font-size:clamp(1.02rem,3.8vw,1.7rem);
+  letter-spacing:0.14em;
+}
+.caption-group.emphasis .caption-line{
+  font-size:clamp(1.3rem,4.8vw,2.05rem);
+  letter-spacing:0.2em;
+}
+.caption-group.emphasis .caption-line:first-child{
+  font-size:clamp(2rem,7vw,3rem);
+}
+
+.silence-mark{
+  margin-top:1.2rem;
+  color:rgba(241,230,214,0.44);
+  font-size:0.7rem;
+  letter-spacing:0.3em;
+  opacity:0;
+  transition:opacity 420ms ease;
+}
+.silence-mark.show{opacity:1}
+
+.timeline{
+  position:absolute;
+  right:12px;
+  top:50%;
+  transform:translateY(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:0;
+}
+.tl-line-v{
+  position:absolute;
+  top:8px;
+  bottom:8px;
+  right:13px;
+  width:1px;
+  background:linear-gradient(180deg, transparent, rgba(213,178,120,0.3), transparent);
+}
+.tl-dot-wrap{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:44px;
+  padding:7px 0;
+  cursor:pointer;
+}
+.tl-num{
+  font-size:0.5rem;
+  letter-spacing:0.06em;
+  color:var(--text-faint);
+  transition:color .25s ease, transform .25s ease;
+}
+.tl-dot{
+  position:absolute;
+  left:-8px;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:var(--gold-faint);
+  transition:all .35s ease;
+}
+.tl-dot-wrap.active .tl-num{
+  color:var(--gold-strong);
+  transform:translateX(-1px);
+}
+.tl-dot-wrap.active .tl-dot{
+  width:10px;
+  height:10px;
+  background:var(--gold-strong);
+  box-shadow:0 0 12px rgba(213,178,120,0.34);
+}
+.tl-dot-wrap.locked{cursor:not-allowed}
+.tl-dot-wrap.locked .tl-num{color:rgba(241,230,214,0.22)}
+.tl-dot-wrap.locked .tl-dot{background:rgba(241,230,214,0.12)}
+
+.bottom-left{
+  position:absolute;
+  left:16px;
+  bottom:calc(env(safe-area-inset-bottom, 10px) + 164px);
+  z-index:24;
+  display:flex;
+  align-items:flex-end;
+  gap:12px;
+}
+.play-btn{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  border:1px solid rgba(213,178,120,0.36);
+  background:rgba(0,0,0,0.3);
+  color:var(--gold-strong);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.play-btn svg{
+  width:14px;
+  height:14px;
+  fill:currentColor;
+}
+.cue-stack{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.cue-title{
+  font-size:0.64rem;
+  letter-spacing:0.18em;
+  color:var(--gold-strong);
+}
+.cue-copy{
+  font-size:0.6rem;
+  line-height:1.6;
+  letter-spacing:0.1em;
+  color:var(--text-dim);
+  max-width:180px;
+}
+.cue-copy strong{color:var(--text)}
+
+.reel-open{
+  display:none;
+  margin-top:8px;
+  padding:0.55rem 0.9rem;
+  border-radius:999px;
+  border:1px solid rgba(213,178,120,0.22);
+  background:rgba(0,0,0,0.34);
+  color:var(--gold-strong);
+  font-size:0.6rem;
+  letter-spacing:0.16em;
+  cursor:pointer;
+}
+.reel-open.show{display:inline-flex}
+
+.bottom-section{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:18;
+  background:var(--panel);
+  border-top:1px solid rgba(213,178,120,0.1);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+}
+.bottom-section-inner{
+  padding:12px 16px calc(env(safe-area-inset-bottom, 10px) + 10px);
+}
+.progress-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.progress-play{
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  border:1px solid rgba(213,178,120,0.24);
+  background:rgba(255,255,255,0.03);
+  color:var(--gold-strong);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+.progress-play svg{
+  width:10px;
+  height:10px;
+  fill:currentColor;
+}
+.progress-track{
+  flex:1;
+  position:relative;
+  height:2px;
+  background:rgba(213,178,120,0.18);
+  border-radius:999px;
+  overflow:hidden;
+}
+.progress-fill{
+  width:0;
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg, var(--gold-dim), var(--gold-strong));
+  transition:width 320ms linear;
+}
+.progress-counter{
+  min-width:42px;
+  text-align:right;
+  color:var(--text-dim);
+  font-size:0.64rem;
+  letter-spacing:0.08em;
+}
+.progress-labels{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:7px;
+}
+.progress-year,
+.progress-next{
+  color:var(--gold-dim);
+  font-size:0.56rem;
+  letter-spacing:0.08em;
+}
+.progress-desc{
+  flex:1;
+  text-align:center;
+  color:var(--text-faint);
+  font-size:0.56rem;
+  letter-spacing:0.08em;
+}
+.info-divider-h{
+  width:100%;
+  height:1px;
+  margin:10px 0;
+  background:linear-gradient(90deg, transparent, rgba(213,178,120,0.16), transparent);
+}
+.info-row{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.info-col{
+  flex:1;
+  min-width:0;
+}
+.info-label{
+  margin-bottom:5px;
+  color:var(--text-faint);
+  font-size:0.54rem;
+  letter-spacing:0.12em;
+}
+.info-value{
+  color:var(--gold-strong);
+  font-size:0.68rem;
+  line-height:1.55;
+  letter-spacing:0.04em;
+}
+.info-value .year-big{
+  font-size:1.2rem;
+  letter-spacing:0.08em;
+}
+.keywords{
+  color:var(--text-dim);
+  font-size:0.6rem;
+}
+.narration-row{
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid rgba(213,178,120,0.08);
+}
+.narration-label{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.narration-chip{
+  color:var(--gold-dim);
+  font-size:0.54rem;
+  letter-spacing:0.16em;
+}
+.narration-state{
+  color:var(--text-faint);
+  font-size:0.52rem;
+  letter-spacing:0.1em;
+}
+.narration-script{
+  margin-top:6px;
+  color:var(--text-dim);
+  font-size:0.58rem;
+  line-height:1.85;
+  letter-spacing:0.05em;
+}
+.status-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid rgba(213,178,120,0.08);
+}
+.status-copy{
+  color:var(--gold-strong);
+  font-size:0.6rem;
+  letter-spacing:0.14em;
+}
+.hint-copy{
+  color:var(--text-dim);
+  font-size:0.56rem;
+  letter-spacing:0.08em;
+  text-align:right;
+}
+
+.reel-overlay{
+  position:fixed;
+  inset:0;
+  z-index:110;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:rgba(5,4,4,0.86);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.reel-overlay.open{display:flex}
+.reel-shell{
+  width:min(760px,100%);
+  padding:22px 20px 18px;
+  border:1px solid rgba(213,178,120,0.12);
+  border-radius:26px;
+  background:linear-gradient(180deg, rgba(16,12,8,0.96), rgba(8,7,6,0.94));
+  box-shadow:0 22px 80px rgba(0,0,0,0.42);
+}
+.reel-head{
+  color:var(--gold-strong);
+  font-family:var(--serif);
+  font-size:1.15rem;
+  letter-spacing:0.14em;
+}
+.reel-sub{
+  margin-top:8px;
+  color:var(--text-dim);
+  font-size:0.68rem;
+  line-height:1.8;
+  letter-spacing:0.08em;
+}
+.reel-track{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(180px, 1fr);
+  gap:12px;
+  margin-top:18px;
+  padding-bottom:8px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.reel-track::-webkit-scrollbar{display:none}
+.reel-card{
+  min-height:148px;
+  padding:16px;
+  border-radius:22px;
+  border:1px solid rgba(213,178,120,0.12);
+  background:
+    linear-gradient(180deg, rgba(213,178,120,0.09), rgba(255,255,255,0.02)),
+    rgba(255,255,255,0.02);
+  transition:transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+}
+.reel-card.active{
+  transform:translateY(-6px);
+  border-color:rgba(213,178,120,0.28);
+  box-shadow:0 14px 32px rgba(0,0,0,0.28);
+}
+.reel-card-year{
+  color:var(--gold-dim);
+  font-size:0.62rem;
+  letter-spacing:0.14em;
+}
+.reel-card-title{
+  margin-top:0.8rem;
+  color:var(--text);
+  font-family:var(--serif);
+  font-size:1.28rem;
+  letter-spacing:0.12em;
+}
+.reel-card-copy{
+  margin-top:0.7rem;
+  color:var(--text-dim);
+  font-size:0.64rem;
+  line-height:1.7;
+}
+.reel-progress{
+  width:100%;
+  height:2px;
+  margin-top:14px;
+  background:rgba(213,178,120,0.14);
+  overflow:hidden;
+}
+.reel-progress-fill{
+  width:0;
+  height:100%;
+  background:linear-gradient(90deg, var(--gold-dim), var(--gold-strong));
+  transition:width .24s ease;
+}
+.reel-quote{
+  margin-top:16px;
+  color:var(--text-faint);
+  font-size:0.88rem;
+  line-height:1.8;
+  letter-spacing:0.12em;
+  opacity:0;
+  transition:opacity .4s ease;
+}
+.reel-quote.show{opacity:1}
+.reel-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:16px;
+}
+.reel-close{
+  padding:0.75rem 1.2rem;
+  border-radius:999px;
+  border:1px solid rgba(213,178,120,0.18);
+  background:rgba(255,255,255,0.04);
+  color:var(--gold-strong);
+  cursor:pointer;
+}
+
+@media (max-width:700px){
+  .chapter-info{left:14px}
+  .project-title{right:14px}
+  .project-sub{display:none}
+  .timeline{right:6px}
+  .tl-num{display:none}
+  .tl-dot{left:0}
+  .tl-line-v{right:1px}
+  .center-stage{
+    top:43%;
+    width:min(82vw,420px);
+  }
+  .caption-line{font-size:clamp(1.2rem,7vw,2.4rem)}
+  .bottom-left{bottom:calc(env(safe-area-inset-bottom, 10px) + 194px)}
+  .cue-stack{max-width:154px}
+  .cue-copy{line-height:1.45}
+  .progress-play{display:none}
+  .progress-row{gap:8px}
+  .progress-desc{display:none}
+  .bottom-section-inner{padding:10px 14px calc(env(safe-area-inset-bottom, 10px) + 10px)}
+  .info-row{gap:8px}
+  .narration-script{
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    line-height:1.75;
+  }
+  .status-row{align-items:flex-start}
+  .hint-copy{max-width:132px}
+  .reel-track{grid-auto-columns:minmax(76vw, 1fr)}
+}
+@media (max-height:760px){
+  .center-stage{top:44%}
+  .subtitle-stage{min-height:132px}
+  .bottom-left{bottom:calc(env(safe-area-inset-bottom, 10px) + 178px)}
+}
+@media (max-width:560px){
+  .info-row{gap:8px}
+  .info-value{font-size:0.62rem}
+  .progress-desc{font-size:0.52rem}
+  .cue-copy{max-width:150px}
+  .reel-shell{padding:18px 16px 16px}
+}
+  </style>
+</head>
+<body>
+  <div id="intro" class="intro">
+    <div class="intro-mark"></div>
+    <h1 class="intro-title">天堑通途</h1>
+    <p class="intro-sub">一座英雄城市的百年跨越</p>
+    <p class="intro-copy">镜头是主角，字幕是碎片，旁白是回忆。上滑推进镜头，沿着长江穿过武汉百年历史。</p>
+    <div class="intro-actions">
+      <button id="start-btn" class="start-btn">开始体验</button>
+      <button id="preview-voice-btn" class="ghost-btn">旁白开启</button>
+    </div>
+  </div>
+
+  <div id="blackout" class="blackout"></div>
+
+  <div class="chrome-controls">
+    <button id="edit-toggle" class="icon-btn" aria-label="调节参数">⚙</button>
+    <button id="voice-toggle" class="control-chip">
+      <span class="dot"></span>
+      <span id="voice-toggle-text">旁白 开启</span>
+    </button>
+  </div>
+
+  <div class="edit-panel" id="edit-panel">
+    <div class="edit-title">调节参数</div>
+    <div class="edit-row"><span class="edit-label">视频亮度</span><input class="edit-range" type="range" min="0" max="100" value="58" data-target="brightness"><span class="edit-val" id="v-brightness">58</span></div>
+    <div class="edit-row"><span class="edit-label">对比度</span><input class="edit-range" type="range" min="50" max="200" value="115" data-target="contrast"><span class="edit-val" id="v-contrast">115</span></div>
+    <div class="edit-row"><span class="edit-label">棕褐色</span><input class="edit-range" type="range" min="0" max="100" value="38" data-target="sepia"><span class="edit-val" id="v-sepia">38</span></div>
+    <div class="edit-row"><span class="edit-label">饱和度</span><input class="edit-range" type="range" min="0" max="150" value="84" data-target="saturate"><span class="edit-val" id="v-saturate">84</span></div>
+    <div class="edit-row"><span class="edit-label">文字色相</span><input class="edit-range" type="range" min="0" max="360" value="36" data-target="textHue"><span class="edit-val" id="v-textHue">36</span></div>
+    <div class="edit-row"><span class="edit-label">文字亮度</span><input class="edit-range" type="range" min="30" max="100" value="92" data-target="textLight"><span class="edit-val" id="v-textLight">92</span></div>
+  </div>
+
+  <main id="app" class="app" style="display:none;"></main>
+
+  <div id="reel-overlay" class="reel-overlay" aria-hidden="true">
+    <div class="reel-shell">
+      <div class="reel-head">走马灯 · 百年长镜头</div>
+      <div class="reel-sub">沿时间轴左右拖动。你拖得多快，百年就流得多快。这一段不再解释，只让历史自己经过。</div>
+      <div id="reel-track" class="reel-track"></div>
+      <div class="reel-progress"><div id="reel-progress-fill" class="reel-progress-fill"></div></div>
+      <div id="reel-quote" class="reel-quote">武汉，英雄之城，生生不息。</div>
+      <div class="reel-actions">
+        <button id="reel-close" class="reel-close">返回终章</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+const TIMING = {
+  firstSubtitleDelay: 500,
+  lineGap: 700,
+  groupGap: 1200,
+  groupFadeLead: 260,
+  subtitleUnlockDelay: 600,
+  narrationDelay: 500
+};
+
+const chapters = [
+  {
+    num: "00",
+    label: "序章",
+    year: "—",
+    title: "大江大湖",
+    motion: "推进穿越浓雾",
+    video: "序章.mp4",
+    keywords: "江水 | 记忆 | 流淌",
+    moment: "长江穿城而过",
+    yearBig: "—",
+    summary: "轮渡穿雾，远处城廓浮现",
+    nextYear: "1894",
+    narration: "长江。从群山之间奔流而下。它见过这座城的每一个清晨。今天，依旧如此。",
+    subtitleGroups: [
+      ["长江", "从雪山而来"],
+      ["也从历史深处", "流向未来"]
+    ]
+  },
+  {
+    num: "01",
+    label: "第一幕",
+    year: "1894",
+    title: "工业觉醒",
+    motion: "沿钢梁推进",
+    video: "序章.mp4",
+    keywords: "觉醒 | 钢铁 | 火焰",
+    moment: "汉阳铁厂建立",
+    yearBig: "1894",
+    summary: "蒸汽升腾，钢水开始发亮",
+    nextYear: "1911",
+    narration: "当时代的巨轮开始转动。第一束工业之火。在江城，点燃了。",
+    subtitleGroups: [
+      ["1894"],
+      ["工业", "正在苏醒"]
+    ]
+  },
+  {
+    num: "02",
+    label: "第二幕",
+    year: "1911",
+    title: "首义烽火",
+    motion: "火光透门而出",
+    video: "武昌起义.mp4",
+    keywords: "首义 | 枪声 | 曙光",
+    moment: "武昌起义打响",
+    yearBig: "1911",
+    summary: "木门开启，长夜被第一声枪响划破",
+    nextYear: "1938",
+    narration: "那一夜。历史屏住了呼吸。武昌城头。第一缕曙光，升起来了。",
+    subtitleGroups: [
+      ["1911年10月10日"],
+      ["一声枪响", "划破长夜"]
+    ]
+  },
+  {
+    num: "03",
+    label: "第三幕",
+    year: "1938",
+    title: "风雨江城",
+    motion: "钟摆上升回望",
+    video: "江汉关.mp4",
+    keywords: "坚守 | 风雨 | 家园",
+    moment: "武汉会战",
+    yearBig: "1938",
+    summary: "钟楼之上，风雨压城而来",
+    nextYear: "1957",
+    silenceMs: 3000,
+    narration: "战争的阴影，笼罩了江城。那些平凡的人。在风雨里，守着自己的家。",
+    subtitleGroups: [
+      ["1938"],
+      ["武汉", "从未屈服"]
+    ]
+  },
+  {
+    num: "04",
+    label: "第四幕",
+    year: "1957",
+    title: "天堑通途",
+    motion: "沿铁路奔向桥身",
+    video: "长江大桥.mp4",
+    keywords: "跨越 | 连接 | 通途",
+    moment: "武汉长江大桥建成通车",
+    yearBig: "1957",
+    summary: "钢梁尽头，大桥全貌迎面展开",
+    nextYear: "1998",
+    narration: "千百年来。长江横亘南北。而今天。武汉，跨过了自己的边界。",
+    subtitleGroups: [
+      ["1957"],
+      ["一桥飞架南北"],
+      ["天堑变通途"]
+    ]
+  },
+  {
+    num: "05",
+    label: "第五幕",
+    year: "1998",
+    title: "丰碑",
+    motion: "缓慢抬升望向纪念碑",
+    video: "抗洪.mp4",
+    keywords: "抗洪 | 堤坝 | 丰碑",
+    moment: "98抗洪",
+    yearBig: "1998",
+    summary: "阳光穿透云层，照向堤坝与人群",
+    nextYear: "2010",
+    silenceMs: 5000,
+    narration: "总有人。把自己，筑成了堤坝。",
+    subtitleGroups: [
+      ["洪水可以冲击堤岸"],
+      ["却冲不垮", "这座城市"]
+    ]
+  },
+  {
+    num: "06",
+    label: "第六幕",
+    year: "2010",
+    title: "追光逐芯",
+    motion: "穿过数据流追向空轨",
+    video: "光谷.mp4",
+    keywords: "光芯 | 创新 | 奔流",
+    moment: "中国光谷崛起",
+    yearBig: "2010",
+    summary: "旧工业褪去，新的光流开始奔跑",
+    nextYear: "今天",
+    narration: "从钢铁，到光芯。一条新的江河。正在奔流。",
+    subtitleGroups: [
+      ["追光"],
+      ["向未来而行"]
+    ]
+  },
+  {
+    num: "07",
+    label: "终章",
+    year: "今天",
+    title: "江城盛景",
+    motion: "升空俯瞰两江四岸",
+    video: "黄鹤楼.mp4",
+    keywords: "传承 | 未来 | 向前",
+    moment: "英雄之城，生生不息",
+    yearBig: "今天",
+    summary: "黄鹤楼晨雾褪去，城市天际线展开",
+    nextYear: "走马灯",
+    narration: "从首义之城，到创新之城。长江依旧奔流。而武汉。始终，向前。",
+    subtitleGroups: [
+      ["百年"],
+      ["天堑通途"],
+      ["武汉", "英雄之城", "生生不息"]
+    ],
+    emphasisGroup: 2
+  }
+];
+
+const state = {
+  current: 0,
+  phase: "intro",
+  unlocked: 0,
+  timers: [],
+  voiceEnabled: true,
+  speechReady: "speechSynthesis" in window,
+  utterance: null,
+  reelOpen: false,
+  wheelLockUntil: 0
+};
+
+const app = document.getElementById("app");
+const blackout = document.getElementById("blackout");
+const intro = document.getElementById("intro");
+const startBtn = document.getElementById("start-btn");
+const previewVoiceBtn = document.getElementById("preview-voice-btn");
+const editToggle = document.getElementById("edit-toggle");
+const editPanel = document.getElementById("edit-panel");
+const voiceToggle = document.getElementById("voice-toggle");
+const voiceToggleText = document.getElementById("voice-toggle-text");
+const reelOverlay = document.getElementById("reel-overlay");
+const reelTrack = document.getElementById("reel-track");
+const reelProgressFill = document.getElementById("reel-progress-fill");
+const reelQuote = document.getElementById("reel-quote");
+const reelClose = document.getElementById("reel-close");
+
+function escapeHtml(text){
+  return String(text).replace(/[&<>"']/g, function(char){
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      "\"": "&quot;",
+      "'": "&#39;"
+    }[char];
+  });
+}
+
+function buildScenes(){
+  let html = "";
+  chapters.forEach(function(chapter, index){
+    html += '<section class="scene" data-index="' + index + '">';
+    html += '  <div class="video-wrap idle">';
+    html += '    <div class="breath-glow"></div>';
+    html += '    <video class="scene-video" muted playsinline preload="' + (index === 0 ? "metadata" : "none") + '"><source src="' + chapter.video + '" type="video/mp4"></video>';
+    html += "  </div>";
+    html += '  <div class="scene-overlay"></div>';
+    html += '  <div class="scene-vignette"></div>';
+    html += '  <div class="ui">';
+    html += '    <div class="chapter-info"><div class="chapter-num">' + escapeHtml(chapter.num) + '</div><div class="chapter-label">' + escapeHtml(chapter.label) + '</div><div class="chapter-divider"></div><div class="chapter-year">' + escapeHtml(chapter.year) + "</div></div>";
+    html += '    <div class="project-title"><div class="project-name">天堑通途</div><div class="project-sub">一座英雄城市的<br>百年跨越</div></div>';
+    html += '    <div class="center-stage">';
+    html += '      <div class="stage-kicker">';
+    html += '        <div class="kicker-year">' + escapeHtml(chapter.year) + "</div>";
+    html += '        <div class="kicker-title">' + escapeHtml(chapter.title) + "</div>";
+    html += '        <div class="kicker-sub">' + escapeHtml(chapter.summary) + "</div>";
+    html += '        <div class="motion-chip">镜头动作 · ' + escapeHtml(chapter.motion) + "</div>";
+    html += "      </div>";
+    html += '      <div class="subtitle-stage" aria-live="polite"></div>';
+    html += '      <div class="silence-mark">留 白</div>';
+    html += "    </div>";
+    html += '    <div class="bottom-left">';
+    html += '      <button class="play-btn" data-action="play" aria-label="播放本幕"><svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19"></polygon></svg></button>';
+    html += '      <div class="cue-stack">';
+    html += '        <div class="cue-title">镜头就位</div>';
+    html += '        <div class="cue-copy">上滑或点击播放，沿着镜头进入<strong>' + escapeHtml(chapter.title) + "</strong></div>";
+    html += '        <button class="reel-open" data-action="reel">进入走马灯</button>';
+    html += "      </div>";
+    html += "    </div>";
+    html += '    <div class="bottom-section"><div class="bottom-section-inner">';
+    html += '      <div class="progress-row"><button class="progress-play" data-action="play" aria-label="播放本幕"><svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19"></polygon></svg></button><div class="progress-track"><div class="progress-fill"></div></div><div class="progress-counter">' + (index + 1) + "/" + chapters.length + "</div></div>";
+    html += '      <div class="progress-labels"><span class="progress-year">' + escapeHtml(chapter.year) + '</span><span class="progress-desc">' + escapeHtml(chapter.title) + " · " + escapeHtml(chapter.summary) + '</span><span class="progress-next">' + escapeHtml(chapter.nextYear) + "</span></div>";
+    html += '      <div class="info-divider-h"></div>';
+    html += '      <div class="info-row">';
+    html += '        <div class="info-col"><div class="info-label">本篇关键词</div><div class="info-value keywords">' + escapeHtml(chapter.keywords) + "</div></div>";
+    html += '        <div class="info-col" style="text-align:center"><div class="info-label">历史坐标</div><div class="info-value"><span class="year-big">' + escapeHtml(chapter.yearBig) + "</span></div></div>";
+    html += '        <div class="info-col" style="text-align:right"><div class="info-label">历史瞬间</div><div class="info-value">' + escapeHtml(chapter.moment) + "</div></div>";
+    html += "      </div>";
+    html += '      <div class="narration-row"><div class="narration-label"><span class="narration-chip">旁 白</span><span class="narration-state">' + (state.speechReady ? "可语音朗读，可中途打断" : "当前设备不支持自动朗读，保留脚本文本") + '</span></div><div class="narration-script">' + escapeHtml(chapter.narration) + "</div></div>";
+    html += '      <div class="status-row"><div class="status-copy">镜头就位</div><div class="hint-copy">上滑推进镜头</div></div>';
+    html += "    </div></div>";
+    html += "  </div>";
+    html += "</section>";
+  });
+
+  html += '<nav class="timeline"><div class="tl-line-v"></div>';
+  chapters.forEach(function(chapter, index){
+    html += '<div class="tl-dot-wrap' + (index === 0 ? " active" : "") + '" data-target="' + index + '"><div class="tl-dot"></div><span class="tl-num">' + escapeHtml(chapter.num) + "</span></div>";
+  });
+  html += "</nav>";
+  app.innerHTML = html;
+}
+
+buildScenes();
+
+const scenes = Array.from(document.querySelectorAll(".scene"));
+const timelineDots = Array.from(document.querySelectorAll(".tl-dot-wrap"));
+
+function getScene(index){
+  return scenes[index];
+}
+
+function clearTimers(){
+  state.timers.forEach(function(timer){ clearTimeout(timer); });
+  state.timers = [];
+}
+
+function schedule(fn, delay){
+  const timer = window.setTimeout(fn, delay);
+  state.timers.push(timer);
+  return timer;
+}
+
+function updateVoiceToggleUI(){
+  voiceToggle.classList.toggle("off", !state.voiceEnabled);
+  voiceToggleText.textContent = "旁白 " + (state.voiceEnabled ? "开启" : "关闭");
+  previewVoiceBtn.textContent = "旁白" + (state.voiceEnabled ? "开启" : "关闭");
+}
+
+function pickVoice(){
+  if(!state.speechReady){ return null; }
+  const voices = window.speechSynthesis.getVoices();
+  return voices.find(function(voice){ return /zh|Chinese/i.test(voice.lang + " " + voice.name); }) || voices[0] || null;
+}
+
+function stopNarration(){
+  if(!state.speechReady){ return; }
+  window.speechSynthesis.cancel();
+  state.utterance = null;
+}
+
+function speakNarration(text){
+  if(!state.voiceEnabled || !state.speechReady || !text){ return; }
+  stopNarration();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voice = pickVoice();
+  if(voice){ utterance.voice = voice; }
+  utterance.lang = "zh-CN";
+  utterance.rate = 0.84;
+  utterance.pitch = 0.92;
+  utterance.volume = 0.92;
+  state.utterance = utterance;
+  window.speechSynthesis.speak(utterance);
+}
+
+function setPhaseClasses(scene, phase){
+  scene.classList.remove("is-ready","is-playing","is-silent","is-subtitles","is-complete");
+  scene.classList.add("is-" + phase);
+}
+
+function phaseProgress(){
+  const video = getScene(state.current).querySelector("video");
+  if(state.phase === "ready"){ return 0.08; }
+  if(state.phase === "playing"){
+    const duration = video.duration || 1;
+    return 0.1 + Math.min(video.currentTime / duration, 1) * 0.52;
+  }
+  if(state.phase === "silent"){ return 0.7; }
+  if(state.phase === "subtitles"){ return 0.84; }
+  if(state.phase === "complete"){ return 1; }
+  return 0;
+}
+
+function renderProgress(){
+  scenes.forEach(function(scene, index){
+    const fill = scene.querySelector(".progress-fill");
+    const base = index < state.current ? 1 : 0;
+    const active = index === state.current ? phaseProgress() : 0;
+    const totalValue = ((index < state.current ? 1 : 0) + (index === state.current ? active : 0)) / chapters.length;
+    fill.style.width = (Math.max(base, active) * 100) + "%";
+    if(index === state.current){
+      fill.style.width = (Math.min(((state.current + active) / chapters.length) * 100, 100)) + "%";
+    } else if(index < state.current){
+      fill.style.width = (((index + 1) / chapters.length) * 100) + "%";
+    } else {
+      fill.style.width = (((index) / chapters.length) * 100) + "%";
+    }
+    fill.dataset.totalValue = totalValue.toFixed(2);
+  });
+}
+
+function preloadNext(index){
+  const nextScene = getScene(index + 1);
+  if(!nextScene){ return; }
+  const nextVideo = nextScene.querySelector("video");
+  if(nextVideo && nextVideo.preload !== "auto"){
+    nextVideo.preload = "auto";
+    nextVideo.load();
+  }
+}
+
+function resetScene(scene){
+  scene.classList.remove("active","is-ready","is-playing","is-silent","is-subtitles","is-complete");
+  const videoWrap = scene.querySelector(".video-wrap");
+  const video = scene.querySelector("video");
+  const stageKicker = scene.querySelector(".stage-kicker");
+  const subtitleStage = scene.querySelector(".subtitle-stage");
+  const silenceMark = scene.querySelector(".silence-mark");
+  videoWrap.classList.add("idle");
+  if(video){
+    video.pause();
+    video.currentTime = 0;
+    video.onended = null;
+    video.onerror = null;
+    video.ontimeupdate = null;
+  }
+  stageKicker.classList.remove("hide");
+  subtitleStage.innerHTML = "";
+  silenceMark.classList.remove("show");
+}
+
+function setSceneCopy(scene, title, hint){
+  scene.querySelector(".cue-title").textContent = title;
+  scene.querySelector(".status-copy").textContent = title;
+  scene.querySelector(".hint-copy").textContent = hint;
+}
+
+function updateTimeline(){
+  timelineDots.forEach(function(dot, index){
+    dot.classList.toggle("active", index === state.current);
+    dot.classList.toggle("locked", index > state.unlocked);
+  });
+}
+
+function updateReelAvailability(){
+  scenes.forEach(function(scene, index){
+    const reelButton = scene.querySelector('[data-action="reel"]');
+    const shouldShow = index === chapters.length - 1 && state.phase === "complete";
+    reelButton.classList.toggle("show", shouldShow);
+  });
+}
+
+function activateScene(index){
+  scenes.forEach(resetScene);
+  const scene = getScene(index);
+  scene.classList.add("active");
+  setPhaseClasses(scene, "ready");
+  state.current = index;
+  state.phase = "ready";
+  setSceneCopy(scene, "镜头就位", "上滑推进镜头");
+  updateTimeline();
+  updateReelAvailability();
+  preloadNext(index);
+  renderProgress();
+}
+
+function lockForwardNavigation(){
+  state.unlocked = Math.max(state.unlocked, state.current);
+  updateTimeline();
+}
+
+function unlockCurrentAndNext(){
+  state.unlocked = Math.max(state.unlocked, Math.min(state.current + 1, chapters.length - 1));
+  updateTimeline();
+}
+
+function classifyLine(line){
+  return line.length > 8 ? "caption-line small" : "caption-line";
+}
+
+function buildCaptionGroup(lines, emphasized){
+  const group = document.createElement("div");
+  group.className = "caption-group" + (emphasized ? " emphasis" : "");
+  lines.forEach(function(line){
+    const node = document.createElement("div");
+    node.className = classifyLine(line);
+    node.textContent = line;
+    group.appendChild(node);
+  });
+  return group;
+}
+
+function finishChapter(){
+  const scene = getScene(state.current);
+  const chapter = chapters[state.current];
+  state.phase = "complete";
+  setPhaseClasses(scene, "complete");
+  unlockCurrentAndNext();
+  if(state.current === chapters.length - 1){
+    setSceneCopy(scene, "终章收束", "上滑或点击按钮，进入走马灯");
+  } else {
+    setSceneCopy(scene, "本幕完成", "上滑进入下一幕");
+  }
+  updateReelAvailability();
+  renderProgress();
+}
+
+function runSubtitleSequence(){
+  const scene = getScene(state.current);
+  const chapter = chapters[state.current];
+  const stage = scene.querySelector(".subtitle-stage");
+  const silenceMark = scene.querySelector(".silence-mark");
+  state.phase = "subtitles";
+  setPhaseClasses(scene, "subtitles");
+  silenceMark.classList.remove("show");
+  setSceneCopy(scene, "历史注脚浮现", "本幕播放完成后才可进入下一幕");
+  renderProgress();
+
+  let cursor = 0;
+  chapter.subtitleGroups.forEach(function(lines, groupIndex){
+    schedule(function(){
+      stage.innerHTML = "";
+      const group = buildCaptionGroup(lines, chapter.emphasisGroup === groupIndex);
+      stage.appendChild(group);
+      requestAnimationFrame(function(){ group.classList.add("show"); });
+      if(groupIndex === 0){
+        schedule(function(){ speakNarration(chapter.narration); }, TIMING.narrationDelay);
+      }
+    }, cursor);
+
+    const groupDuration = Math.max((lines.length - 1) * TIMING.lineGap, 0) + TIMING.groupGap;
+
+    if(groupIndex < chapter.subtitleGroups.length - 1){
+      schedule(function(){
+        const currentGroup = stage.firstElementChild;
+        if(currentGroup){ currentGroup.classList.add("leave"); }
+      }, cursor + groupDuration - TIMING.groupFadeLead);
+    }
+
+    cursor += groupDuration;
+  });
+
+  schedule(finishChapter, cursor + TIMING.subtitleUnlockDelay);
+}
+
+function beginPostVideo(){
+  const scene = getScene(state.current);
+  const chapter = chapters[state.current];
+  const silenceMark = scene.querySelector(".silence-mark");
+  const waitMs = (chapter.silenceMs || 0) + TIMING.firstSubtitleDelay;
+  if(chapter.silenceMs){
+    state.phase = "silent";
+    setPhaseClasses(scene, "silent");
+    silenceMark.classList.add("show");
+    setSceneCopy(scene, "静默留白", "让画面先呼吸，再让文字出现");
+  }
+  renderProgress();
+  schedule(runSubtitleSequence, waitMs);
+}
+
+function playCurrent(){
+  if(state.reelOpen || state.phase !== "ready"){ return; }
+  clearTimers();
+  stopNarration();
+  const scene = getScene(state.current);
+  const video = scene.querySelector("video");
+  const videoWrap = scene.querySelector(".video-wrap");
+  scene.querySelector(".stage-kicker").classList.add("hide");
+  scene.querySelector(".subtitle-stage").innerHTML = "";
+  scene.querySelector(".silence-mark").classList.remove("show");
+  state.phase = "playing";
+  setPhaseClasses(scene, "playing");
+  setSceneCopy(scene, "镜头推进中", "保持观看，本幕未结束前不会切换");
+  updateReelAvailability();
+  renderProgress();
+  videoWrap.classList.remove("idle");
+  video.currentTime = 0;
+  video.ontimeupdate = renderProgress;
+  video.onended = function(){
+    videoWrap.classList.add("idle");
+    beginPostVideo();
+  };
+  video.onerror = function(){
+    videoWrap.classList.add("idle");
+    beginPostVideo();
+  };
+  const playPromise = video.play();
+  if(playPromise && typeof playPromise.catch === "function"){
+    playPromise.catch(function(){
+      beginPostVideo();
+    });
+  }
+}
+
+function moveToScene(target){
+  if(state.reelOpen || target < 0 || target >= chapters.length || target === state.current){ return; }
+  clearTimers();
+  stopNarration();
+  state.phase = "transition";
+  blackout.classList.add("active");
+  schedule(function(){
+    activateScene(target);
+    schedule(function(){
+      blackout.classList.remove("active");
+    }, 110);
+  }, 760);
+}
+
+function goNext(){
+  if(state.current >= chapters.length - 1){ return; }
+  if(state.phase !== "complete"){ return; }
+  moveToScene(state.current + 1);
+}
+
+function goPrev(){
+  if(state.current <= 0){ return; }
+  if(state.phase === "playing" || state.phase === "silent" || state.phase === "subtitles"){ return; }
+  moveToScene(state.current - 1);
+}
+
+function openReel(){
+  if(state.current !== chapters.length - 1 || state.phase !== "complete"){ return; }
+  state.reelOpen = true;
+  stopNarration();
+  reelOverlay.classList.add("open");
+  reelOverlay.setAttribute("aria-hidden", "false");
+  syncReelUI();
+}
+
+function closeReel(){
+  state.reelOpen = false;
+  reelOverlay.classList.remove("open");
+  reelOverlay.setAttribute("aria-hidden", "true");
+}
+
+function syncReelUI(){
+  const maxScroll = Math.max(reelTrack.scrollWidth - reelTrack.clientWidth, 1);
+  const ratio = Math.min(reelTrack.scrollLeft / maxScroll, 1);
+  reelProgressFill.style.width = (ratio * 100) + "%";
+  reelQuote.classList.toggle("show", ratio > 0.82);
+  const cards = Array.from(reelTrack.querySelectorAll(".reel-card"));
+  const center = reelTrack.scrollLeft + reelTrack.clientWidth / 2;
+  cards.forEach(function(card){
+    const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+    card.classList.toggle("active", Math.abs(cardCenter - center) < card.offsetWidth / 2);
+  });
+}
+
+function buildReel(){
+  let html = "";
+  chapters.forEach(function(chapter){
+    html += '<article class="reel-card">';
+    html += '<div class="reel-card-year">' + escapeHtml(chapter.year) + "</div>";
+    html += '<div class="reel-card-title">' + escapeHtml(chapter.title) + "</div>";
+    html += '<div class="reel-card-copy">' + escapeHtml(chapter.summary) + "</div>";
+    html += "</article>";
+  });
+  reelTrack.innerHTML = html;
+  syncReelUI();
+}
+
+function handleAdvance(){
+  if(state.reelOpen){ return; }
+  if(state.current === chapters.length - 1 && state.phase === "complete"){
+    openReel();
+    return;
+  }
+  if(state.phase === "ready"){
+    playCurrent();
+    return;
+  }
+  if(state.phase === "complete"){
+    goNext();
+  }
+}
+
+function applyEdits(){
+  const brightness = editPanel.querySelector('[data-target="brightness"]').value;
+  const contrast = editPanel.querySelector('[data-target="contrast"]').value;
+  const sepia = editPanel.querySelector('[data-target="sepia"]').value;
+  const saturate = editPanel.querySelector('[data-target="saturate"]').value;
+  const textHue = editPanel.querySelector('[data-target="textHue"]').value;
+  const textLight = editPanel.querySelector('[data-target="textLight"]').value;
+  const filter = "brightness(" + (brightness / 100) + ") contrast(" + (contrast / 100) + ") sepia(" + (sepia / 100) + ") saturate(" + (saturate / 100) + ")";
+  const textColor = "hsl(" + textHue + ", 44%, " + textLight + "%)";
+  document.querySelectorAll(".scene-video").forEach(function(video){ video.style.filter = filter; });
+  document.querySelectorAll(".caption-line,.kicker-title,.kicker-sub").forEach(function(node){ node.style.color = textColor; });
+}
+
+function bindEvents(){
+  startBtn.addEventListener("click", function(){
+    intro.style.display = "none";
+    app.style.display = "";
+    state.phase = "ready";
+    activateScene(0);
+  });
+
+  previewVoiceBtn.addEventListener("click", function(){
+    state.voiceEnabled = !state.voiceEnabled;
+    updateVoiceToggleUI();
+  });
+
+  voiceToggle.addEventListener("click", function(){
+    state.voiceEnabled = !state.voiceEnabled;
+    updateVoiceToggleUI();
+    if(!state.voiceEnabled){ stopNarration(); }
+  });
+
+  editToggle.addEventListener("click", function(){
+    editPanel.classList.toggle("open");
+  });
+
+  editPanel.querySelectorAll(".edit-range").forEach(function(slider){
+    slider.addEventListener("input", function(){
+      document.getElementById("v-" + slider.dataset.target).textContent = slider.value;
+      applyEdits();
+    });
+  });
+
+  document.querySelectorAll('[data-action="play"]').forEach(function(button){
+    button.addEventListener("click", function(event){
+      event.stopPropagation();
+      handleAdvance();
+    });
+  });
+
+  document.querySelectorAll('[data-action="reel"]').forEach(function(button){
+    button.addEventListener("click", function(event){
+      event.stopPropagation();
+      openReel();
+    });
+  });
+
+  timelineDots.forEach(function(dot){
+    dot.addEventListener("click", function(){
+      const target = Number(dot.dataset.target);
+      if(Number.isNaN(target) || target > state.unlocked){ return; }
+      if(target < state.current || state.phase === "ready" || state.phase === "complete"){
+        moveToScene(target);
+      }
+    });
+  });
+
+  let touchY = 0;
+  window.addEventListener("touchstart", function(event){
+    touchY = event.touches[0].clientY;
+  }, { passive:true });
+
+  window.addEventListener("touchend", function(event){
+    if(state.reelOpen){ return; }
+    const deltaY = touchY - event.changedTouches[0].clientY;
+    if(Math.abs(deltaY) < 50){ return; }
+    if(deltaY > 0){ handleAdvance(); }
+    else { goPrev(); }
+  }, { passive:true });
+
+  window.addEventListener("wheel", function(event){
+    if(state.reelOpen){ return; }
+    const now = Date.now();
+    if(now < state.wheelLockUntil){ return; }
+    state.wheelLockUntil = now + 360;
+    if(event.deltaY > 18){ handleAdvance(); }
+    if(event.deltaY < -18){ goPrev(); }
+  }, { passive:true });
+
+  window.addEventListener("keydown", function(event){
+    if(event.key === "ArrowDown" || event.key === "ArrowRight" || event.key === " "){
+      event.preventDefault();
+      handleAdvance();
+      return;
+    }
+    if(event.key === "ArrowUp" || event.key === "ArrowLeft"){
+      event.preventDefault();
+      goPrev();
+      return;
+    }
+    if(event.key === "Escape" && state.reelOpen){
+      event.preventDefault();
+      closeReel();
+    }
+  });
+
+  reelClose.addEventListener("click", closeReel);
+  reelTrack.addEventListener("scroll", syncReelUI, { passive:true });
+
+  window.addEventListener("beforeunload", stopNarration);
+}
+
+buildReel();
+bindEvents();
+updateVoiceToggleUI();
+applyEdits();
+lockForwardNavigation();
+
+if(state.speechReady){
+  window.speechSynthesis.onvoiceschanged = updateVoiceToggleUI;
+}
+  </script>
+</body>
+</html>
